@@ -234,6 +234,7 @@ class TonerService
      * Instala un tóner en una impresora: cierra el registro abierto (con la misma fecha y contador) y abre uno nuevo.
      * El rendimiento es contador final − inicial; si el contador es menor (se reinició o se cambió la placa), se pide
      * cuántas páginas imprimió según el informe. La impresora pasa a usar ese tóner y el stock baja una unidad.
+ * `numero` (opcional) es el N.º físico de la unidad, único entre todos los registros.
      */
     public function instalar(array $datos, ?User $usuario = null): TonerUtilizacion
     {
@@ -257,6 +258,17 @@ class TonerService
                 $errores['toner_id'] = 'Elegí el tóner.';
             } elseif ($this->calcularStock($toner) < 1) {
                 $errores['toner_id'] = "No queda stock de {$toner->marca} {$toner->modelo}. Registrá una compra primero.";
+            }
+
+            // N.º físico de la unidad: opcional, entero y único entre todos los registros.
+            $numero = null;
+            if (Texto::limpio($datos['numero'] ?? null) !== '') {
+                $numero = $this->entero($datos['numero']);
+                if ($numero === null || $numero < 1 || $numero > self::MAXIMO_CONTADOR) {
+                    $errores['numero'] = 'El N.º de tóner tiene que ser un número entero mayor a 0.';
+                } elseif (TonerUtilizacion::where('numero', $numero)->exists()) {
+                    $errores['numero'] = "El tóner N.º {$numero} ya está registrado.";
+                }
             }
 
             $abierto = $impresora && ! isset($errores['equipo_id'])
@@ -294,7 +306,7 @@ class TonerService
                 $abierto->update(['fecha_reemplazo' => $fecha, 'contador_final' => $contador, 'paginas' => $paginas]);
             }
             $nueva = TonerUtilizacion::create([
-                'toner_id' => $toner->id, 'equipo_id' => $impresora->id,
+                'toner_id' => $toner->id, 'numero' => $numero, 'equipo_id' => $impresora->id,
                 'impresora' => "{$impresora->numero_inventario} · {$impresora->nombre}",
                 'fecha_instalacion' => $fecha, 'contador_inicial' => $contador,
                 'toner_anterior_id' => $impresora->toner_id,

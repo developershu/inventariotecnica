@@ -16,6 +16,7 @@ class TonerUtilizacionResource extends JsonResource
         return [
             'id' => $u->id,
             'toner_id' => $u->toner_id,
+            'numero' => $u->numero,
             'equipo_id' => $u->equipo_id,
             'toner' => $this->whenLoaded('toner', fn () => "{$u->toner->marca} {$u->toner->modelo}"),
             'impresora' => $u->impresora,

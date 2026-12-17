@@ -22,6 +22,7 @@ function Formulario({ impresoras, toners, impresora, toner, onCerrar, onGuardado
       fecha: hoyISO(),
       contador: '',
       paginas: '',
+      numero: '',
     },
     (v) => {
       const instalado = impresoras.find((i) => String(i.id) === v.equipo_id)?.instalado
@@ -37,6 +38,9 @@ function Formulario({ impresoras, toners, impresora, toner, onCerrar, onGuardado
         ...(!v.contador.trim()
           ? { contador: 'Indicá el contador de páginas.' }
           : !esEntero(v.contador) && { contador: 'El contador tiene que ser un número entero, 0 o más.' }),
+        ...(v.numero.trim() && (!esEntero(v.numero) || Number(v.numero) < 1) && {
+          numero: 'El N.º de tóner tiene que ser un número entero mayor a 0.',
+        }),
         ...(menor && !esEntero(v.paginas) && {
           paginas: `El contador es menor que el de la instalación (${numero(instalado.contador)}): indicá cuántas páginas imprimió según el informe.`,
         }),
@@ -94,6 +98,9 @@ function Formulario({ impresoras, toners, impresora, toner, onCerrar, onGuardado
             disabled={Boolean(toner)}
             aria-required
           />
+        </Field>
+        <Field id="numero" etiqueta="N.º de tóner" error={errores.numero} ayuda="El número físico que lleva la unidad, si tiene.">
+          <Input {...campo('numero', { ayuda: true })} type="number" min="1" step="1" inputMode="numeric" />
         </Field>
         <Field id="fecha" etiqueta="Fecha" requerido error={errores.fecha}>
           <Input {...campo('fecha')} type="date" max={hoyISO()} min={instalado?.fecha} />

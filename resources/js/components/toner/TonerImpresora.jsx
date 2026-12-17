@@ -39,7 +39,8 @@ export default function TonerImpresora({ utilizaciones, puedeCambiar, onCambiar 
           Instalado:{' '}
           <Link to={`/toner/${actual.toner_id}`} className="rounded-md font-semibold text-title hover:underline">
             {actual.toner}
-          </Link>{' '}
+          </Link>
+          {actual.numero && <> N.º {actual.numero}</>}{' '}
           desde el {fechaCorta(actual.fecha_instalacion)}, con {numero(actual.contador_inicial)} páginas en el contador.
         </p>
       )}

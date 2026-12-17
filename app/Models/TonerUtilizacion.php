@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Un tóner instalado en una impresora. Queda abierto (`fecha_reemplazo` null) mientras se usa; al reemplazarlo se
  * cierra con fecha y contador, y `paginas` guarda el rendimiento. Cada instalación descuenta una unidad del stock.
+ * `numero` es el N.º físico de la unidad (opcional, único entre todos); `toner_id` es el modelo.
  */
 class TonerUtilizacion extends Model
 {
     protected $table = 'toner_utilizaciones';
 
     protected $fillable = [
-        'toner_id', 'equipo_id', 'impresora', 'fecha_instalacion', 'contador_inicial', 'fecha_reemplazo',
+        'toner_id', 'numero', 'equipo_id', 'impresora', 'fecha_instalacion', 'contador_inicial', 'fecha_reemplazo',
         'contador_final', 'paginas', 'toner_anterior_id', 'user_id', 'usuario',
     ];
 
@@ -23,7 +24,7 @@ class TonerUtilizacion extends Model
     {
         return [
             'fecha_instalacion' => 'date', 'fecha_reemplazo' => 'date', 'contador_inicial' => 'integer',
-            'contador_final' => 'integer', 'paginas' => 'integer',
+            'contador_final' => 'integer', 'paginas' => 'integer', 'numero' => 'integer',
         ];
     }
 

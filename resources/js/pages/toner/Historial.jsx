@@ -42,7 +42,7 @@ export default function Historial({ utilizaciones, toners, impresoras }) {
         ? []
         : utilizaciones.filter(
             (u) =>
-              coincide(f.q, u.impresora, u.toner) &&
+              coincide(f.q, u.impresora, u.toner, u.numero == null ? '' : String(u.numero)) &&
               (!f.toner || String(u.toner_id) === f.toner) &&
               (f.estado === 'todos' || (f.estado === 'en_uso') === u.en_uso) &&
               (!f.desde || u.fecha_instalacion >= f.desde) &&
@@ -95,7 +95,7 @@ export default function Historial({ utilizaciones, toners, impresoras }) {
             <Buscador
               value={f.q}
               onChange={(e) => setFiltro('q', e.target.value)}
-              placeholder="Impresora o modelo…"
+              placeholder="Impresora, modelo o N.º…"
               aria-label="Buscar en el historial de tóner"
               className="min-w-44 flex-1 basis-52 lg:max-w-xs"
             />

@@ -47,6 +47,7 @@ export default function TablaUtilizacion({
       <Tabla etiqueta={etiqueta}>
         <thead>
           <tr>
+            <Th>N.º</Th>
             {conToner && <Th>Tóner</Th>}
             {conImpresora && <Th>Impresora</Th>}
             <Th>Instalado</Th>
@@ -63,6 +64,7 @@ export default function TablaUtilizacion({
         <tbody>
           {items.map((u) => (
             <Fila key={u.id} a={filaAImpresora && u.equipo_id ? `/impresoras/${u.equipo_id}` : undefined}>
+              <Td className="tabular-nums">{u.numero ?? '—'}</Td>
               {conToner && (
                 <Td>
                   <Link to={`/toner/${u.toner_id}`} className="rounded-md font-semibold text-title hover:underline">
