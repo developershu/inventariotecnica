@@ -47,6 +47,16 @@ export const pc = {
       ancho: true,
       error: 'Elegí el sistema operativo.',
     },
+    {
+      campo: 'descripcion',
+      etiqueta: 'Descripción',
+      tipo: 'textarea',
+      // Plegado: se muestra el botón «Agregar descripción» hasta que se abre o si ya tiene texto.
+      plegable: true,
+      maxLength: 500,
+      ancho: true,
+      placeholder: 'Ej.: PC del puesto de admisión, con lector de código de barras',
+    },
   ],
   columnas: [
     columnaIp,

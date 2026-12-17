@@ -39,6 +39,8 @@ class EquipoResource extends JsonResource
             // Solo en servidores, routers y access points: dónde está instalado.
             'ubicacion_fisica' => $e->ubicacion_fisica ?? '',
             'toner_id' => $e->toner_id,
+            // Solo en las PC y los servidores: descripción opcional.
+            'descripcion' => $e->descripcion ?? '',
             'toner' => $e->tipo === Equipo::IMPRESORA && $e->toner
                 ? $e->toner->only(['id', 'marca', 'modelo', 'cantidad', 'minimo'])
                 : null,

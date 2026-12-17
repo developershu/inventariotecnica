@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/contexto'
 import Alert from '@/components/ui/Alert'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import { Field, Input, Select } from '@/components/ui/Campos'
+import { Field, Input, Select, Textarea } from '@/components/ui/Campos'
 import { Card, CardHeader } from '@/components/ui/Card'
 import Icon from '@/components/ui/Icon'
 import Segmented from '@/components/ui/Segmented'
@@ -71,6 +71,9 @@ function CampoDinamico({ campo: c, form, toners, edicion, lista = c.lista }) {
   if (c.tipo === 'select') {
     return <Select {...comun} placeholder={c.placeholder ?? 'Elegí una opción…'} opciones={c.opciones} />
   }
+  if (c.tipo === 'textarea') {
+    return <Textarea {...comun} placeholder={c.placeholder} maxLength={c.maxLength} rows={3} autoFocus={c.autoFocus} />
+  }
   if (c.tipo === 'toner') {
     return (
       <Select
@@ -105,6 +108,40 @@ function CampoDinamico({ campo: c, form, toners, edicion, lista = c.lista }) {
 }
 
 /**
+ * Un campo opcional que arranca plegado (la descripción de la PC): se ve el botón «Agregar …» y al tocarlo se abre.
+ * Si ya tiene texto (al editar o al volver de otro paso), aparece abierto. «Quitar» lo borra y lo vuelve a plegar.
+ */
+function CampoPlegable({ campo: c, form, toners, edicion, error }) {
+  const [abierto, setAbierto] = useState(false)
+  const valor = form.valores[c.campo] ?? ''
+  const nombre = c.etiqueta.toLowerCase()
+
+  if (!abierto && !valor) {
+    return (
+      <div className="sm:col-span-2">
+        <Button variante="fantasma" tamano="sm" icono="add" onClick={() => setAbierto(true)}>
+          Agregar {nombre}
+        </Button>
+      </div>
+    )
+  }
+  const quitar = () => {
+    form.cambiar(c.campo, '')
+    setAbierto(false)
+  }
+  return (
+    <Field id={c.campo} etiqueta={c.etiqueta} error={error} ayuda={c.ayuda} className="sm:col-span-2">
+      <CampoDinamico campo={{ ...c, autoFocus: abierto && !valor }} form={form} toners={toners} edicion={edicion} />
+      <div className="mt-1 flex justify-end">
+        <Button variante="fantasma" tamano="sm" icono="close" onClick={quitar}>
+          Quitar {nombre}
+        </Button>
+      </div>
+    </Field>
+  )
+}
+
+/**
  * Paso 1: datos propios de cada tipo de equipo (se arman desde lib/tipos.js).
  * `equipos`: los ya cargados de este tipo; con ellos el «Nombre» ofrece sugerencias mientras se escribe.
  */
@@ -119,7 +156,9 @@ export function PasoDatos({ tipo, form, toners, equipos = [], coincidencias = []
       <CardHeader icono={config.icono} titulo={config.pasoDatos.titulo} />
       <div className="grid gap-5 px-5 pb-6 sm:grid-cols-2">
         {visibles.map((c) =>
-          edicion && config.fijosAlEditar?.[c.campo] ? (
+          c.plegable ? (
+            <CampoPlegable key={c.campo} campo={c} form={form} toners={toners} edicion={edicion} error={errores[c.campo]} />
+          ) : edicion && config.fijosAlEditar?.[c.campo] ? (
             <CampoFijo key={c.campo} id={c.campo} etiqueta={c.etiqueta} valor={valores[c.campo]} ayuda={config.fijosAlEditar[c.campo]} mono={c.mono} />
           ) : (
             <Field

@@ -28,6 +28,7 @@ class PcService extends EquipoBase
             'numero_inventario' => $this->campoInventario(),
             'ip' => $this->campoIp(['requerido' => true]),
             'sistema_operativo' => ['requerido' => true, 'error' => 'Elegí el sistema operativo.', 'opciones' => SistemasOperativos::OPCIONES],
+            'descripcion' => ['requerido' => false, 'error' => '', 'max' => 500],
         ];
     }
 

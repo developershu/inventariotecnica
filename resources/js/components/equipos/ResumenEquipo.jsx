@@ -42,6 +42,8 @@ function valorDe(campo, equipo, toner) {
       return equipo.sistema_operativo && <SistemaBadge sistema={equipo.sistema_operativo} />
     case 'ip':
       return equipo.ip && <span className="font-mono tabular-nums">{equipo.ip}</span>
+    case 'descripcion':
+      return equipo.descripcion && <span className="whitespace-pre-line">{equipo.descripcion}</span>
     case 'toner_id':
       return toner && `${toner.marca} ${toner.modelo} · stock ${toner.cantidad}`
     default:
