@@ -49,7 +49,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/', TableroController::class);
-    Route::redirect('/equipos', '/pc');
+    // Solo GET: `Route::redirect` toma todos los métodos y, con `route:cache`, le ganaba al POST que guarda el alta.
+    Route::get('/equipos', fn () => redirect('/pc'));
     Route::get('/deposito', DepositoController::class);
 
     // PC, impresoras, teléfonos y equipos de red comparten controladores: el tipo sale de la ruta.
