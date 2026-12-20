@@ -148,7 +148,7 @@ function CampoPlegable({ campo: c, form, toners, edicion, error }) {
 export function PasoDatos({ tipo, form, toners, equipos = [], coincidencias = [], onMantenimiento, edicion = false }) {
   const { errores, valores } = form
   const config = configDe(tipo, valores)
-  const visibles = config.campos.filter((c) => !c.visible || c.visible(valores))
+  const visibles = config.campos.filter((c) => !c.enUbicacion && (!c.visible || c.visible(valores)))
   const nombres = useMemo(() => nombresUsados(equipos), [equipos])
 
   return (
@@ -198,7 +198,12 @@ export function PasoDatos({ tipo, form, toners, equipos = [], coincidencias = []
  */
 export function PasoUbicacion({ tipo, form, ubicaciones, onElegirArea, onElegirSector, edicion = false }) {
   const { errores, valores } = form
-  const { ubicacionFisica, fijosAlEditar } = configDe(tipo, valores)
+  const config = configDe(tipo, valores)
+  const { ubicacionFisica, fijosAlEditar } = config
+  // Los campos del tipo que se cargan junto a la ubicación (la descripción de la PC).
+  const extras = config.campos
+    .filter((c) => c.enUbicacion && (!c.visible || c.visible(valores)))
+    .map((c) => <CampoPlegable key={c.campo} campo={c} form={form} edicion={edicion} error={errores[c.campo]} />)
   const [aEliminar, setAEliminar] = useState(null)
   const administrador = useAuth()?.usuario?.administrador
   const area = valores.area
@@ -246,6 +251,7 @@ export function PasoUbicacion({ tipo, form, ubicaciones, onElegirArea, onElegirS
           {ubicacionFisica && (
             <CampoFijo id="ubicacion_fisica" etiqueta="Ubicación física" valor={valores.ubicacion_fisica} className="sm:col-span-2" />
           )}
+          {extras}
           <p className="text-[13px] text-muted sm:col-span-2">{fijosAlEditar.ubicacion}</p>
         </div>
       </Card>
@@ -291,6 +297,7 @@ export function PasoUbicacion({ tipo, form, ubicaciones, onElegirArea, onElegirS
             className="sm:col-span-2"
           />
         )}
+        {extras}
 
         {areas.length === 0 && !areaPendiente && (
           <Alert tono="info" className="sm:col-span-2">

@@ -53,6 +53,8 @@ export const pc = {
       tipo: 'textarea',
       // Plegado: se muestra el botón «Agregar descripción» hasta que se abre o si ya tiene texto.
       plegable: true,
+      // Va en la tarjeta «Ubicación» del formulario, no en la de datos.
+      enUbicacion: true,
       maxLength: 500,
       ancho: true,
       placeholder: 'Ej.: PC del puesto de admisión, con lector de código de barras',
